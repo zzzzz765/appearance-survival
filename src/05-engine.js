@@ -142,7 +142,7 @@ function showQ(){
   const p=S.qq[S.qi];if(!p.alive){S.qi++;return showQ()}
   let pool=QUESTIONS.map((q,i)=>i).filter(i=>!S.usedQ.includes(i));if(!pool.length){S.usedQ=[];pool=QUESTIONS.map((q,i)=>i)}
   const qi=pick(pool);S.usedQ.push(qi);const Q=QUESTIONS[qi];
-  const opts=shuffle(Q.o.map((t,i)=>({t,ok:i===0})));S.q={Q,opts,p};
+  const opts=shuffle(Q.o.map((t,i)=>({t,ok:i===0})).filter(x=>x.t!=null&&String(x.t).trim()!==""));S.q={Q,opts,p};
   stage(`${S.qi===0?notesHtml():''}${gd('答對 +2 代幣，連續答對 3 題有加碼；答錯會降低心理。答案解說就是這一關要你想的事。')}<div class="card"><div class="tag">今日外貌問答 ${S.qi+1}/${S.qq.length}</div>
   <div class="qwho"><div class="mini">${avatarOf(p)}</div><div><b>${p.name}</b><div class="mute small">面板點名回答。答對有獎勵，答錯有懲罰。</div></div></div>
   <h3>${Q.q}</h3><div class="opts">${opts.map((o,i)=>`<button class="opt" onclick="G.ans(${i})"><span>${o.t}</span></button>`).join('')}</div></div>`);

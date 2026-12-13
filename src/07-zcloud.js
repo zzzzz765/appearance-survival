@@ -114,8 +114,7 @@ G.tcShow=()=>{
   <p class="mute small">偏見指數（前測 → 後測，越低表示把外貌連到危險／能力／距離的想法越少）：<b>${f1(pre)} → ${f1(post)}</b></p>
   <h3>最常見的判斷特徵</h3>
   ${Object.entries(mainCnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<p class="small">${v} 人・${escH(lab(k))}</p>`).join('')||'<p class="mute small">還沒有資料。</p>'}
-  <h3>遊戲人格類型分布</h3>
-  ${Object.entries(ptCnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<p class="small">${v} 人・<b>${k}</b> ${escH(typeof PERSONA!=='undefined'&&PERSONA[k]?PERSONA[k].name:'')}</p>`).join('')||'<p class="mute small">還沒有資料。</p>'}
+  ${classAnalysisHtml(rows)}
   <h3>每位同學</h3><div class="tblw"><table class="tbl"><tr><th>暱稱</th><th>版本</th><th>結果</th><th>問答</th><th>情境</th><th>偏見 前→後</th><th>人格</th></tr>
   ${rows.map(r=>{const q=r.data.q||[0,0],s=r.data.sc;return `<tr><td>${escH(r.nick)}</td><td>${MN[r.data.mode]||'—'}</td><td>${r.data.win?'撐過':'未撐過'}</td><td>${q[0]}/${q[1]}</td><td>${s?s[0]+'/'+s[1]:'—'}</td><td>${f1(r.data.pre)}→${f1(r.data.post)}</td><td>${escH(r.data.pt||'—')}</td></tr>`}).join('')}</table></div>
   <div class="row"><button class="btn" onclick="G.tcRefresh()">重新整理</button><button class="btn ghost" onclick="G.tcCsv()">下載 CSV</button>${d.open?'<button class="btn ghost" onclick="G.tcClose()">關閉房間（停止收件）</button>':''}<button class="btn ghost" onclick="G.teacher()">返回</button></div></div>`);
