@@ -142,7 +142,7 @@ function showQ(){
   const p=S.qq[S.qi];if(!p.alive){S.qi++;return showQ()}
   let pool=QUESTIONS.map((q,i)=>i).filter(i=>!S.usedQ.includes(i));if(!pool.length){S.usedQ=[];pool=QUESTIONS.map((q,i)=>i)}
   const qi=pick(pool);S.usedQ.push(qi);const Q=QUESTIONS[qi];
-  const rawOpts=Array.isArray(Q.o)?Q.o:[];const validOpts=rawOpts.map((t,i)=>({t:typeof t==='string'?t.trim():String(t==null?'':t).trim(),ok:i===0})).filter(x=>x.t!==''&&x.t.toLowerCase()!=='undefined'&&x.t.toLowerCase()!=='null');if(validOpts.length&&!validOpts.some(x=>x.ok))validOpts[0].ok=true;const opts=shuffle(validOpts);S.q={Q,opts,p};
+  const opts=shuffle(Q.o.map((t,i)=>({t,ok:i===0})).filter(x=>x.t!=null&&String(x.t).trim()!==""&&String(x.t).trim()!=="undefined"));S.q={Q,opts,p};
   stage(`${S.qi===0?notesHtml():''}${gd('答對 +2 代幣，連續答對 3 題有加碼；答錯會降低心理。答案解說就是這一關要你想的事。')}<div class="card"><div class="tag">今日外貌問答 ${S.qi+1}/${S.qq.length}</div>
   <div class="qwho"><div class="mini">${avatarOf(p)}</div><div><b>${p.name}</b><div class="mute small">面板點名回答。答對有獎勵，答錯有懲罰。</div></div></div>
   <h3>${Q.q}</h3><div class="opts">${opts.map((o,i)=>`<button class="opt" onclick="G.ans(${i})"><span>${o.t}</span></button>`).join('')}</div></div>`);
@@ -432,7 +432,7 @@ window.endGame=function(win,why){
   const summary=`我玩了《全民穿越外貌求生》：${win?'撐過'+CN[DAYS]+'天（'+MODE.name+'）':'沒能撐過（'+MODE.name+'）'}，存活 ${surv} 人，外貌問答答對率 ${acc}%，有 ${mistakes} 次差點因外表做出判斷。`;
   S.summary=summary;const gain=G.evalTitles(win,mistakes,acc);store.del(SAVE_KEY);
   stage(`<div class="card hero lit"><div class="sub">${win?'接駁艙抵達了':'結局'}</div><h1>${title}</h1>
-  <p>${win?'第 ${DAYS+1} 天清晨，面板亮起：接駁艙已抵達。你帶著這個房間裡的人，走出了門。':(why||'')}</p>
+  <p>${win?'第 '+(DAYS+1)+' 天清晨，面板亮起：接駁艙已抵達。你帶著這個房間裡的人，走出了門。':(why||'')}</p>
   <div class="grid3"><div class="kpi"><b>${surv}</b><span>留下來的人</span></div><div class="kpi"><b>${acc}%</b><span>外貌問答答對率（${S.quizRight}/${S.quizTotal}）</span></div><div class="kpi"><b>${ds.length}</b><span>貓眼上的決策</span></div><div class="kpi"><b>${S.allies.length}</b><span>被你幫助、願意回來的人</span></div><div class="kpi"><b>${S.madCount}</b><span>崩潰次數</span></div></div></div>
   <div class="card"><div class="tag">回顧</div><h2>外表給你的印象，和真相差多少？</h2>
   ${ds.length?ds.map(d=>{const bad=(d.v.tag==='scary'&&(d.v.truth==='good'||d.v.truth==='ok')&&d.choice==='ignore')||(d.v.tag==='pleasant'&&(d.v.truth==='thief'||d.v.truth==='killer')&&d.choice==='join');
@@ -451,8 +451,9 @@ window.endGame=function(win,why){
   <li>也要讓同學看到：不是所有嚇人的人都友善，所以重點是「看行為、不貼標籤」，不是「反過來相信嚇人的人」。</li>
   <li>請避免點名、評論班上任何同學的外貌。</li></ul></details>
   ${gain.length?`<div class="reveal"><div><p><b>解鎖新稱號</b></p>${gain.map(id=>{const t=TITLES.find(x=>x.id===id);return `<p><b>${t.name}</b>：${t.eff}</p>`}).join('')}<p class="mute small">下一局開始前，到「稱號」裝備。</p></div></div>`:''}
-  <div class="row"><button class="btn" onclick="G.intro()">再玩一次</button><button class="btn ghost" onclick="G.copy()">複製我的結算</button></div>
+  <div class="row"><button class="btn" onclick="G.intro()">再玩一次</button><button class="btn ghost" onclick="G.copy()">複製我的結算</button><button class="btn ghost" onclick="G.thanks()">回饋表單</button></div>
   <div id="cp"></div>${typeof teacherCodeHtml==='function'?teacherCodeHtml():''}</div>`);
+  setTimeout(()=>{try{G.thanks(true)}catch(e){}},1200);
 };
 G.copy=()=>{
   const t=S.summary;
