@@ -47,6 +47,7 @@ function classAnalysisHtml(rows){
   h+=`<h3>學習表現</h3><p class="small">外貌問答平均答對率 <b>${accs.length?Math.round(av(accs))+'%':'—'}</b>；貓眼情境題選到「兼顧安全與尊重」的比例 <b>${scs.length?Math.round(av(scs))+'%':'—'}</b>。`;
   if(pre!=null&&post!=null){const d=post-pre;h+=`前後測偏見指數 ${pre.toFixed(1)} → ${post.toFixed(1)}，${Math.abs(d)<.15?'整體變化不大':d<0?'整體下降，把外貌連到危險／能力／距離的想法變少':'整體上升，建議課後再討論哪些情境讓想法更靠外貌'}。`}
   const p2=av(rows.map(r=>r.data.p2).filter(x=>x!=null)),p2n=rows.filter(r=>r.data.p2!=null).length;
+  if(p2n&&pre!=null&&post==null){const dt=p2-pre;h+=` 講解後（${p2n} 人）偏見指數 ${p2.toFixed(1)}，與遊戲前 ${pre.toFixed(1)} 相比${Math.abs(dt)<.15?'變化不大':dt<0?'整體下降 '+Math.abs(dt).toFixed(1)+'，把外貌連到危險／能力／距離的想法變少':'仍偏高 '+dt.toFixed(1)+'，建議再追問原因'}。`;}
   if(p2n&&pre!=null&&post!=null){const d2=p2-post,dt=p2-pre;h+=` 講解後（${p2n} 人）為 ${p2.toFixed(1)}：比遊戲後${Math.abs(d2)<.15?'幾乎沒變':d2<0?'再下降 '+Math.abs(d2).toFixed(1):'回升 '+d2.toFixed(1)}，與遊戲前相比${Math.abs(dt)<.15?'變化不大':dt<0?'整體下降 '+Math.abs(dt).toFixed(1):'仍高 '+dt.toFixed(1)}。${d2<-.15?'講解有進一步加分。':d2>.15?'講解後想法回升，可能題意被重新解讀，建議追問原因。':''}`;}
   h+=`</p>`;
   if(scs.length&&av(scs)<50)h+=`<p class="small">情境題答對率偏低，代表多數人在「看得到外表」時仍容易被印象帶走，建議用貓眼情境題做課堂重玩與討論。</p>`;

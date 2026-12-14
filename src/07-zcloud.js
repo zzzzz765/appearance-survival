@@ -69,7 +69,7 @@ function cloudSentHtml(){return (cloudOn()&&CL.room)?`<p class="mute small" id="
 /* ----- 講解後測（學生端）：老師講解完後再做一次同樣的題目，只送出偏見指數 ----- */
 function post2Html(){
   if(!(cloudOn()&&CL.room))return '';
-  return `<div id="p2box"><div class="tag">講解後測</div><h2>老師講解完之後再按</h2><p class="mute small">等老師講解完，再按下面的按鈕，把同樣的題目再回答一次。老師會看到全班「遊戲前、遊戲後、講解後」的變化（匿名）。</p><div class="row"><button class="btn" id="p2btn" onclick="G.post2()">做講解後測</button></div><div id="p2msg" class="mute small"></div></div><hr>`;
+  return `<div id="p2box"><div class="tag">講解後測</div><h2>老師講解完之後再按</h2><p class="mute small">遊戲結束不用再測。等老師講解完，再按下面的按鈕，把和遊戲前同樣的題目回答一次。老師會看到全班「遊戲前、講解後」的變化（匿名）。</p><div class="row"><button class="btn" id="p2btn" onclick="G.post2()">做講解後測</button></div><div id="p2msg" class="mute small"></div></div><hr>`;
 }
 G.post2=()=>{
   if(CL.p2done)return;
@@ -120,6 +120,7 @@ const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((t,v)=>
 const f1=v=>v==null?'—':v.toFixed(1);
 G.tcShow=()=>{
   const d=TC.data,rows=d.rows,n=rows.length;
+  rows.forEach(r=>{['pre','post','p2'].forEach(k=>{if(!(r.data[k]>0))r.data[k]=null})});
   const wins=rows.filter(r=>r.data.win).length;
   const acc=avg(rows.map(r=>r.data.q&&r.data.q[1]?r.data.q[0]/r.data.q[1]*100:null));
   const pre=avg(rows.map(r=>r.data.pre)),post=avg(rows.map(r=>r.data.post)),p2=avg(rows.map(r=>r.data.p2)),p2n=rows.filter(r=>r.data.p2!=null).length;
@@ -130,7 +131,7 @@ G.tcShow=()=>{
   stage(`<div class="card lit"><div class="tag">房間 ${escH(TC.room)}${d.open?'':'（已關閉）'}</div><h2>${escH(d.label||'課堂結果')}</h2>
   <div class="grid3"><div class="kpi"><b>${n}</b><span>已交件</span></div><div class="kpi"><b>${n?Math.round(wins/n*100):0}%</b><span>撐過全程</span></div><div class="kpi"><b>${acc==null?'—':Math.round(acc)+'%'}</b><span>外貌問答平均答對率</span></div></div>
   <h3>成效變化：偏見指數（1～5，越低表示把外貌連到危險／能力／距離的想法越少）</h3>
-  <div class="tl3"><div><b>${f1(pre)}</b><span>遊戲前</span></div><div><b>${f1(post)}</b><span>遊戲後</span></div><div><b>${p2n?f1(p2):'—'}</b><span>講解後（${p2n}／${n} 人）</span></div></div>
+  <div class="tl3"><div><b>${f1(pre)}</b><span>遊戲前</span></div>${post!=null?`<div><b>${f1(post)}</b><span>遊戲後</span></div>`:''}<div><b>${p2n?f1(p2):'—'}</b><span>講解後（${p2n}／${n} 人）</span></div></div>
   <p class="mute small">講解後測由學生在結算頁、老師講解完後自行按「做講解後測」送出；按「重新整理」可看到最新人數。</p>
   <h3>最常見的判斷特徵</h3>
   ${Object.entries(mainCnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<p class="small">${v} 人・${escH(lab(k))}</p>`).join('')||'<p class="mute small">還沒有資料。</p>'}

@@ -30,7 +30,7 @@ G.begin=()=>showTest('pre',a=>{_begin0();S.pre=a});
 /* 結局：先做後測，再分析 */
 const _end0=window.endGame;
 window.endGame=function(win,why){
-  if(S&&S.pre&&!S.post&&!S.ins){
+  if(S&&S.pre&&!S.post&&!S.ins&&!(typeof cloudOn==='function'&&cloudOn()&&CL.room)){
     $('#hud').hidden=true;$('#people').hidden=true;$('#scene')&&($('#scene').hidden=true);document.body.classList.remove('hasscene');
     showTest('post',a=>{S.post=a;S.ins=analyze();_end0(win,why)});
   }else{if(S&&!S.ins)try{S.ins=analyze()}catch(e){}_end0(win,why)}

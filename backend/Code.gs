@@ -193,7 +193,7 @@ function sanitizeResult(d) {
   return o;
 }
 function clampInt(v, lo, hi) { var n = Number(v); if (!isFinite(n)) return lo; return Math.max(lo, Math.min(hi, Math.round(n))); }
-function safeNum(v, lo, hi) { var n = Number(v); return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : null; }
+function safeNum(v, lo, hi) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : null; }
 
 /* ---------- 清理 ---------- */
 function purgeOld() {
