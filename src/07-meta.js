@@ -106,7 +106,7 @@ G.intro=()=>{
   const sv=store.get(SAVE_KEY),info=sv&&cpInfo(sv);
   stage(`
 <div class="card hero lit"><img class="cover" src="${UIIMG.cover}" alt="全民穿越外貌求生封面"><div class="sub">${MODE.days} 日生存 · 互動體驗 ${MODE.time}</div>
-<h1>全民穿越外貌求生</h1><p class="tagline">只有不以貌取人才能活下來</p>
+<h1>全民穿越外貌求生</h1>
 ${typeof classBadge==='function'?classBadge():''}<div class="modes">${Object.values(MODES).map(m=>`<button class="mode${m.key===MODE.key?' on':''}" onclick="G.setModeSel('${m.key}')"><b>${m.name}</b><span>${m.desc}</span><small>${m.time}</small></button>`).join('')}</div>
 <p>你睜開眼，發現自己站在一間陌生的小房間。面板在眼前亮起：這裡是「安全屋」。只要門窗沒被打破，裡面的人就不會受傷。</p>
 <p>每到夜晚，怪物會來敲門，而且一晚比一晚強。接駁艙會在第 ${DAYS+1} 天清晨抵達。你要撐過${CN[DAYS]}個夜晚。最後一夜，會有遠比怪物更強大的首領降臨，光靠你一個人，絕對撐不過去。</p>

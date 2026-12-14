@@ -13,7 +13,7 @@ js = '\n'.join(
     for f in sorted(S.glob('0[3-9]-*.js'))
 )
 
-head = '''<title>全民穿越外貌求生：只有不以貌取人才能活下來</title>
+head = '''<title>全民穿越外貌求生</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
