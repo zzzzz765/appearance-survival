@@ -406,3 +406,5 @@ body.hasscene #people.open{display:grid;margin-bottom:10px}
 .thanks-box h2{margin:0 0 10px}.thanks-box p{line-height:1.7;margin:0 0 16px}
 .thanks-box .row{justify-content:center;flex-wrap:wrap;gap:10px}
 .thanks-box a.btn{text-decoration:none;display:inline-block}
+.smallnote{font-size:.82rem;color:#a9b4c6;border-left:3px solid #5b6b86;padding:4px 10px;margin:10px 0 0;line-height:1.6}
+.tl3{display:flex;gap:10px;margin:8px 0}.tl3>div{flex:1;background:#18202e;border:1px solid #2c3850;border-radius:10px;padding:10px;text-align:center}.tl3 b{display:block;font-size:1.4rem}.tl3 span{font-size:.78rem;color:#a9b4c6}

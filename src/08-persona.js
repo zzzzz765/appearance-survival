@@ -25,5 +25,5 @@ function personaHtml(){
   <p class="mute small">這是根據你這一局實際的選擇推算的，只代表這局遊戲裡的習慣，不是對你這個人的評價。沒有哪一型比較好。${P.thin?'這局的資料比較少（例如極速版），結果僅供參考。':''}</p>
   ${bars}
   <p><b>特質組合：</b>${d.traits}</p><p><b>遊戲表現：</b>${d.game}</p><p><b>小提醒：</b>${d.blind}</p>
-  <details><summary>給老師的講解話術</summary><p>${d.teach}</p><p class="mute small">課堂建議：先請學生圈出「最像我的一句話」，再挑 2～3 種代表型做對照（例如 EAP 對 VCH、EAH 對 ECP），最後收在「重點不是哪一型比較好，而是能不能多看一眼對方的行為與故事」。</p></details></div>`;
+  <p class="smallnote"><b>小註解：</b>${d.teach}</p></div>`;
 }

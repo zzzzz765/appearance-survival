@@ -440,16 +440,7 @@ window.endGame=function(win,why){
   <p class="mute small">外表不能預測品格：嚇人的人可能很友善，討喜的人可能是小偷，也有嚇人的人真的有惡意。可靠的線索是行為：他有沒有保持距離、主動展示善意、打探你的資源、拿武器威脅。</p></div>
   ${S.mkSummary?`<div class="card"><div class="tag">第 3 天・無臉市集</div><h2>面具下的真相</h2><p>結算：${{none:'空手而歸',bronze:'銅級',silver:'銀級',gold:'金級'}[S.mkSummary.tier]}。在市集裡，你只靠聲音與行為判斷，猜對 ${S.mkSummary.mkHit}/${S.mkSummary.mkTot} 位攤主；同樣的判斷，在貓眼前（只看外表）是 ${S.mkSummary.catHit}/${S.mkSummary.catTot}。</p></div>`:''}
   ${typeof personaHtml==='function'?personaHtml():''}${typeof insightHtml==='function'?insightHtml()+casesHtml():''}
-  <div class="card"><div class="tag">一起想想</div><h2>討論題（個人書寫或小組分享）</h2>
-  <ul><li>你做決定的時候，先注意到的是他的外表，還是他的行為？有什麼不同？</li>
-  <li>你選室友時只看得到外表。看到揭曉的專長時，你有什麼感覺？</li>
-  <li>遊戲裡的「濾鏡藥水」「顏值排行榜」，現實中對應什麼？它們怎麼影響我們看自己和看別人？</li>
-  <li>如果你身邊有人的外貌和多數人不一樣，你可以做哪三件小事，讓他在班上更自在？</li></ul>
-  <details><summary>給帶領者的提示</summary><ul>
-  <li>先請同學說出「哪一次差點因為外表做出判斷」，再看結算畫面，比由老師直接說更有效。</li>
-  <li>強調：好奇是正常的；差別在於把好奇變成平等的互動。</li>
-  <li>也要讓同學看到：不是所有嚇人的人都友善，所以重點是「看行為、不貼標籤」，不是「反過來相信嚇人的人」。</li>
-  <li>請避免點名、評論班上任何同學的外貌。</li></ul></details>
+  <div class="card">${typeof post2Html==='function'?post2Html():''}
   ${gain.length?`<div class="reveal"><div><p><b>解鎖新稱號</b></p>${gain.map(id=>{const t=TITLES.find(x=>x.id===id);return `<p><b>${t.name}</b>：${t.eff}</p>`}).join('')}<p class="mute small">下一局開始前，到「稱號」裝備。</p></div></div>`:''}
   <div class="row"><button class="btn" onclick="G.intro()">再玩一次</button><button class="btn ghost" onclick="G.copy()">複製我的結算</button><button class="btn ghost" onclick="G.thanks()">回饋表單</button></div>
   <div id="cp"></div>${typeof teacherCodeHtml==='function'?teacherCodeHtml():''}</div>`);

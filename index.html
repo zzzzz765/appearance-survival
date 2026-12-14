@@ -411,6 +411,8 @@ body.hasscene #people.open{display:grid;margin-bottom:10px}
 .thanks-box h2{margin:0 0 10px}.thanks-box p{line-height:1.7;margin:0 0 16px}
 .thanks-box .row{justify-content:center;flex-wrap:wrap;gap:10px}
 .thanks-box a.btn{text-decoration:none;display:inline-block}
+.smallnote{font-size:.82rem;color:#a9b4c6;border-left:3px solid #5b6b86;padding:4px 10px;margin:10px 0 0;line-height:1.6}
+.tl3{display:flex;gap:10px;margin:8px 0}.tl3>div{flex:1;background:#18202e;border:1px solid #2c3850;border-radius:10px;padding:10px;text-align:center}.tl3 b{display:block;font-size:1.4rem}.tl3 span{font-size:.78rem;color:#a9b4c6}
 
 </style>
 <div id="app">
@@ -1177,16 +1179,7 @@ window.endGame=function(win,why){
   <p class="mute small">外表不能預測品格：嚇人的人可能很友善，討喜的人可能是小偷，也有嚇人的人真的有惡意。可靠的線索是行為：他有沒有保持距離、主動展示善意、打探你的資源、拿武器威脅。</p></div>
   ${S.mkSummary?`<div class="card"><div class="tag">第 3 天・無臉市集</div><h2>面具下的真相</h2><p>結算：${{none:'空手而歸',bronze:'銅級',silver:'銀級',gold:'金級'}[S.mkSummary.tier]}。在市集裡，你只靠聲音與行為判斷，猜對 ${S.mkSummary.mkHit}/${S.mkSummary.mkTot} 位攤主；同樣的判斷，在貓眼前（只看外表）是 ${S.mkSummary.catHit}/${S.mkSummary.catTot}。</p></div>`:''}
   ${typeof personaHtml==='function'?personaHtml():''}${typeof insightHtml==='function'?insightHtml()+casesHtml():''}
-  <div class="card"><div class="tag">一起想想</div><h2>討論題（個人書寫或小組分享）</h2>
-  <ul><li>你做決定的時候，先注意到的是他的外表，還是他的行為？有什麼不同？</li>
-  <li>你選室友時只看得到外表。看到揭曉的專長時，你有什麼感覺？</li>
-  <li>遊戲裡的「濾鏡藥水」「顏值排行榜」，現實中對應什麼？它們怎麼影響我們看自己和看別人？</li>
-  <li>如果你身邊有人的外貌和多數人不一樣，你可以做哪三件小事，讓他在班上更自在？</li></ul>
-  <details><summary>給帶領者的提示</summary><ul>
-  <li>先請同學說出「哪一次差點因為外表做出判斷」，再看結算畫面，比由老師直接說更有效。</li>
-  <li>強調：好奇是正常的；差別在於把好奇變成平等的互動。</li>
-  <li>也要讓同學看到：不是所有嚇人的人都友善，所以重點是「看行為、不貼標籤」，不是「反過來相信嚇人的人」。</li>
-  <li>請避免點名、評論班上任何同學的外貌。</li></ul></details>
+  <div class="card">${typeof post2Html==='function'?post2Html():''}
   ${gain.length?`<div class="reveal"><div><p><b>解鎖新稱號</b></p>${gain.map(id=>{const t=TITLES.find(x=>x.id===id);return `<p><b>${t.name}</b>：${t.eff}</p>`}).join('')}<p class="mute small">下一局開始前，到「稱號」裝備。</p></div></div>`:''}
   <div class="row"><button class="btn" onclick="G.intro()">再玩一次</button><button class="btn ghost" onclick="G.copy()">複製我的結算</button><button class="btn ghost" onclick="G.thanks()">回饋表單</button></div>
   <div id="cp"></div>${typeof teacherCodeHtml==='function'?teacherCodeHtml():''}</div>`);
@@ -1824,6 +1817,8 @@ function classAnalysisHtml(rows){
   const pre=av(rows.map(r=>r.data.pre).filter(x=>x!=null)),post=av(rows.map(r=>r.data.post).filter(x=>x!=null));
   h+=`<h3>學習表現</h3><p class="small">外貌問答平均答對率 <b>${accs.length?Math.round(av(accs))+'%':'—'}</b>；貓眼情境題選到「兼顧安全與尊重」的比例 <b>${scs.length?Math.round(av(scs))+'%':'—'}</b>。`;
   if(pre!=null&&post!=null){const d=post-pre;h+=`前後測偏見指數 ${pre.toFixed(1)} → ${post.toFixed(1)}，${Math.abs(d)<.15?'整體變化不大':d<0?'整體下降，把外貌連到危險／能力／距離的想法變少':'整體上升，建議課後再討論哪些情境讓想法更靠外貌'}。`}
+  const p2=av(rows.map(r=>r.data.p2).filter(x=>x!=null)),p2n=rows.filter(r=>r.data.p2!=null).length;
+  if(p2n&&pre!=null&&post!=null){const d2=p2-post,dt=p2-pre;h+=` 講解後（${p2n} 人）為 ${p2.toFixed(1)}：比遊戲後${Math.abs(d2)<.15?'幾乎沒變':d2<0?'再下降 '+Math.abs(d2).toFixed(1):'回升 '+d2.toFixed(1)}，與遊戲前相比${Math.abs(dt)<.15?'變化不大':dt<0?'整體下降 '+Math.abs(dt).toFixed(1):'仍高 '+dt.toFixed(1)}。${d2<-.15?'講解有進一步加分。':d2>.15?'講解後想法回升，可能題意被重新解讀，建議追問原因。':''}`;}
   h+=`</p>`;
   if(scs.length&&av(scs)<50)h+=`<p class="small">情境題答對率偏低，代表多數人在「看得到外表」時仍容易被印象帶走，建議用貓眼情境題做課堂重玩與討論。</p>`;
   // 推薦案例
@@ -1907,6 +1902,24 @@ G.cloudRetry=()=>cloudSubmit();
 function cloudSentHtml(){return (cloudOn()&&CL.room)?`<p class="mute small" id="clSent">送出中…</p><button class="btn ghost" onclick="G.cloudRetry()">重新送出</button>`:''}
 
 
+/* ----- 講解後測（學生端）：老師講解完後再做一次同樣的題目，只送出偏見指數 ----- */
+function post2Html(){
+  if(!(cloudOn()&&CL.room))return '';
+  return `<div id="p2box"><div class="tag">講解後測</div><h2>老師講解完之後再按</h2><p class="mute small">等老師講解完，再按下面的按鈕，把同樣的題目再回答一次。老師會看到全班「遊戲前、遊戲後、講解後」的變化（匿名）。</p><div class="row"><button class="btn" id="p2btn" onclick="G.post2()">做講解後測</button></div><div id="p2msg" class="mute small"></div></div><hr>`;
+}
+G.post2=()=>{
+  if(CL.p2done)return;
+  const keep=$('#stage').innerHTML;
+  showTest('post2',async a=>{
+    const v=biasIdx(a);
+    const r=await cloud({a:'post2',room:CL.room,token:CL.token,p2:v});
+    stage(keep);
+    const m=$('#p2msg'),b=$('#p2btn');
+    if(r.ok||r.err==='duplicate'){CL.p2done=true;if(b)b.disabled=true;if(m)m.textContent=r.ok?'已送出，謝謝你。':'你已經送出過講解後測了。'}
+    else if(m)m.textContent='送出失敗：'+(r.err==='no_result'?'請先等結算成功送出給老師，再按一次。':errMsg(r));
+  });
+};
+
 /* ----- 老師端（?role=teacher） ----- */
 const TC={room:'',adm:'',data:null};
 G.teacher=()=>{
@@ -1945,27 +1958,29 @@ G.tcShow=()=>{
   const d=TC.data,rows=d.rows,n=rows.length;
   const wins=rows.filter(r=>r.data.win).length;
   const acc=avg(rows.map(r=>r.data.q&&r.data.q[1]?r.data.q[0]/r.data.q[1]*100:null));
-  const pre=avg(rows.map(r=>r.data.pre)),post=avg(rows.map(r=>r.data.post));
+  const pre=avg(rows.map(r=>r.data.pre)),post=avg(rows.map(r=>r.data.post)),p2=avg(rows.map(r=>r.data.p2)),p2n=rows.filter(r=>r.data.p2!=null).length;
   const mainCnt={};rows.forEach(r=>{if(r.data.main)mainCnt[r.data.main]=(mainCnt[r.data.main]||0)+1});
   const ptCnt={};rows.forEach(r=>{if(r.data.pt)ptCnt[r.data.pt]=(ptCnt[r.data.pt]||0)+1});
   const lab=k=>(typeof NEEDTXT!=='undefined'&&NEEDTXT[k])||k||'—';
   const MN={full:'完整',std:'標準',fast:'極速'};
   stage(`<div class="card lit"><div class="tag">房間 ${escH(TC.room)}${d.open?'':'（已關閉）'}</div><h2>${escH(d.label||'課堂結果')}</h2>
   <div class="grid3"><div class="kpi"><b>${n}</b><span>已交件</span></div><div class="kpi"><b>${n?Math.round(wins/n*100):0}%</b><span>撐過全程</span></div><div class="kpi"><b>${acc==null?'—':Math.round(acc)+'%'}</b><span>外貌問答平均答對率</span></div></div>
-  <p class="mute small">偏見指數（前測 → 後測，越低表示把外貌連到危險／能力／距離的想法越少）：<b>${f1(pre)} → ${f1(post)}</b></p>
+  <h3>成效變化：偏見指數（1～5，越低表示把外貌連到危險／能力／距離的想法越少）</h3>
+  <div class="tl3"><div><b>${f1(pre)}</b><span>遊戲前</span></div><div><b>${f1(post)}</b><span>遊戲後</span></div><div><b>${p2n?f1(p2):'—'}</b><span>講解後（${p2n}／${n} 人）</span></div></div>
+  <p class="mute small">講解後測由學生在結算頁、老師講解完後自行按「做講解後測」送出；按「重新整理」可看到最新人數。</p>
   <h3>最常見的判斷特徵</h3>
   ${Object.entries(mainCnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<p class="small">${v} 人・${escH(lab(k))}</p>`).join('')||'<p class="mute small">還沒有資料。</p>'}
   ${classAnalysisHtml(rows)}
-  <h3>每位同學</h3><div class="tblw"><table class="tbl"><tr><th>暱稱</th><th>版本</th><th>結果</th><th>問答</th><th>情境</th><th>偏見 前→後</th><th>人格</th></tr>
-  ${rows.map(r=>{const q=r.data.q||[0,0],s=r.data.sc;return `<tr><td>${escH(r.nick)}</td><td>${MN[r.data.mode]||'—'}</td><td>${r.data.win?'撐過':'未撐過'}</td><td>${q[0]}/${q[1]}</td><td>${s?s[0]+'/'+s[1]:'—'}</td><td>${f1(r.data.pre)}→${f1(r.data.post)}</td><td>${escH(r.data.pt||'—')}</td></tr>`}).join('')}</table></div>
+  <h3>每位同學</h3><div class="tblw"><table class="tbl"><tr><th>暱稱</th><th>版本</th><th>結果</th><th>問答</th><th>情境</th><th>偏見 前→後→講解後</th><th>人格</th></tr>
+  ${rows.map(r=>{const q=r.data.q||[0,0],s=r.data.sc;return `<tr><td>${escH(r.nick)}</td><td>${MN[r.data.mode]||'—'}</td><td>${r.data.win?'撐過':'未撐過'}</td><td>${q[0]}/${q[1]}</td><td>${s?s[0]+'/'+s[1]:'—'}</td><td>${f1(r.data.pre)}→${f1(r.data.post)}→${f1(r.data.p2)}</td><td>${escH(r.data.pt||'—')}</td></tr>`}).join('')}</table></div>
   <div class="row"><button class="btn" onclick="G.tcRefresh()">重新整理</button><button class="btn ghost" onclick="G.tcCsv()">下載 CSV</button>${d.open?'<button class="btn ghost" onclick="G.tcClose()">關閉房間（停止收件）</button>':''}<button class="btn ghost" onclick="G.teacher()">返回</button></div></div>`);
 };
 G.tcRefresh=async()=>{const r=await cloud({a:'results',room:TC.room,admin:TC.adm});if(r.ok){TC.data=r;G.tcShow()}else G.toast(errMsg(r))};
 G.tcClose=async()=>{if(!confirm('關閉後學生就不能再交件，確定嗎？'))return;const r=await cloud({a:'close',room:TC.room,admin:TC.adm});if(r.ok){G.toast('已關閉');G.tcRefresh()}else G.toast(errMsg(r))};
 G.tcCsv=()=>{
   const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const head=['暱稱','時間','版本','天數','撐過','存活人數','問答對','問答總','情境對','情境總','前測偏見','後測偏見','主要特徵','次要特徵','遊戲人格'];
-  const lines=[head].concat(TC.data.rows.map(r=>{const d=r.data,qq=d.q||[],s=d.sc||[];return [r.nick,new Date(r.ts).toLocaleString('zh-TW'),d.mode,d.days,d.win?1:0,d.alive,qq[0],qq[1],s[0],s[1],d.pre,d.post,d.main,d.second,d.pt]}));
+  const head=['暱稱','時間','版本','天數','撐過','存活人數','問答對','問答總','情境對','情境總','前測偏見','後測偏見','講解後偏見','主要特徵','次要特徵','遊戲人格'];
+  const lines=[head].concat(TC.data.rows.map(r=>{const d=r.data,qq=d.q||[],s=d.sc||[];return [r.nick,new Date(r.ts).toLocaleString('zh-TW'),d.mode,d.days,d.win?1:0,d.alive,qq[0],qq[1],s[0],s[1],d.pre,d.post,d.p2,d.main,d.second,d.pt]}));
   const blob=new Blob(['﻿'+lines.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='課堂結果_'+TC.room+'.csv';a.click();
 };
@@ -1987,16 +2002,22 @@ const TEST_ITEMS=[
   ["從一個人的長相與神情，我大致能感覺出他是不是危險的人。",0],
   ["臉上或身上有明顯疤痕的人，在某些工作上的表現可能會比較吃力。",0],
   ["遇到外貌特徵比較特別的人，我通常會先拉開一點距離觀察。",0],
-  ["在判斷一件事時，我分得清楚哪些是確定的事實、哪些只是我的推測。",1]];
+  ["在判斷一件事時，我分得清楚哪些是確定的事實、哪些只是我的推測。",1],
+  ["我會因為一個人的外表，決定要不要和他合作。",0],
+  ["外表看起來很兇的人，通常比較不好相處。",0],
+  ["看到外貌和多數人不同的人，我會先看他實際怎麼說、怎麼做。",1],
+  ["外貌好看的人，通常比較值得信任。",0],
+  ["即使第一眼有些想法，我也願意多了解之後再修正。",1],
+  ["我能自在地和外貌與我不同的人正常相處、聊天。",1]];
 const LIKERT=['非常不同意','不同意','普通','同意','非常同意'];
 let TEST_ANS=[];
 function showTest(kind,done){
   TEST_ANS=[];window.__testDone=done;
-  const pre=kind==='pre';
-  stage(`${gd('沒有對錯，照你現在的真實想法回答就好。')}<div class="card lit"><div class="tag">${pre?'出發前':'離開前'}</div><h2>${pre?'進入安全屋之前，幾個小問題':'離開之前，再回答一次'}</h2>
+  const pre=kind==='pre',p2=kind==='post2';
+  stage(`${gd('沒有對錯，照你現在的真實想法回答就好。')}<div class="card lit"><div class="tag">${pre?'出發前':p2?'講解後':'離開前'}</div><h2>${pre?'進入安全屋之前，幾個小問題':p2?'聽完老師講解之後，再回答一次':'離開之前，再回答一次'}</h2>
   <p class="mute">${pre?'沒有標準答案，不計分。':'題目和剛才一樣，想法有變就選新的，沒變也沒關係。'}</p>
   ${TEST_ITEMS.map((it,i)=>`<div class="titem2"><p>${i+1}. ${it[0]}</p><div class="pills">${LIKERT.map((l,k)=>`<button class="pill" data-q="${i}" data-v="${k+1}" onclick="G.tAns(${i},${k+1},this)">${l}</button>`).join('')}</div></div>`).join('')}
-  <button class="btn" id="tGo" disabled onclick="G.tGo()">${pre?'進入安全屋':'看看結果'}</button></div>`);
+  <button class="btn" id="tGo" disabled onclick="G.tGo()">${pre?'進入安全屋':p2?'送出':'看看結果'}</button></div>`);
 }
 G.tAns=(i,v,el)=>{TEST_ANS[i]=v;document.querySelectorAll(`.pill[data-q="${i}"]`).forEach(b=>b.classList.remove('on'));el.classList.add('on');$('#tGo').disabled=TEST_ANS.filter(x=>x).length<TEST_ITEMS.length};
 G.tGo=()=>{const a=TEST_ANS.slice(),f=window.__testDone;f(a)};
@@ -2186,7 +2207,7 @@ function personaHtml(){
   <p class="mute small">這是根據你這一局實際的選擇推算的，只代表這局遊戲裡的習慣，不是對你這個人的評價。沒有哪一型比較好。${P.thin?'這局的資料比較少（例如極速版），結果僅供參考。':''}</p>
   ${bars}
   <p><b>特質組合：</b>${d.traits}</p><p><b>遊戲表現：</b>${d.game}</p><p><b>小提醒：</b>${d.blind}</p>
-  <details><summary>給老師的講解話術</summary><p>${d.teach}</p><p class="mute small">課堂建議：先請學生圈出「最像我的一句話」，再挑 2～3 種代表型做對照（例如 EAP 對 VCH、EAH 對 ECP），最後收在「重點不是哪一型比較好，而是能不能多看一眼對方的行為與故事」。</p></details></div>`;
+  <p class="smallnote"><b>小註解：</b>${d.teach}</p></div>`;
 }
 
 /* ===== 房間場景：門、房間、家具、房客、貓眼敲門 ===== */

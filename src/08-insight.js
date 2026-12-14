@@ -3,16 +3,22 @@ const TEST_ITEMS=[
   ["從一個人的長相與神情，我大致能感覺出他是不是危險的人。",0],
   ["臉上或身上有明顯疤痕的人，在某些工作上的表現可能會比較吃力。",0],
   ["遇到外貌特徵比較特別的人，我通常會先拉開一點距離觀察。",0],
-  ["在判斷一件事時，我分得清楚哪些是確定的事實、哪些只是我的推測。",1]];
+  ["在判斷一件事時，我分得清楚哪些是確定的事實、哪些只是我的推測。",1],
+  ["我會因為一個人的外表，決定要不要和他合作。",0],
+  ["外表看起來很兇的人，通常比較不好相處。",0],
+  ["看到外貌和多數人不同的人，我會先看他實際怎麼說、怎麼做。",1],
+  ["外貌好看的人，通常比較值得信任。",0],
+  ["即使第一眼有些想法，我也願意多了解之後再修正。",1],
+  ["我能自在地和外貌與我不同的人正常相處、聊天。",1]];
 const LIKERT=['非常不同意','不同意','普通','同意','非常同意'];
 let TEST_ANS=[];
 function showTest(kind,done){
   TEST_ANS=[];window.__testDone=done;
-  const pre=kind==='pre';
-  stage(`${gd('沒有對錯，照你現在的真實想法回答就好。')}<div class="card lit"><div class="tag">${pre?'出發前':'離開前'}</div><h2>${pre?'進入安全屋之前，幾個小問題':'離開之前，再回答一次'}</h2>
+  const pre=kind==='pre',p2=kind==='post2';
+  stage(`${gd('沒有對錯，照你現在的真實想法回答就好。')}<div class="card lit"><div class="tag">${pre?'出發前':p2?'講解後':'離開前'}</div><h2>${pre?'進入安全屋之前，幾個小問題':p2?'聽完老師講解之後，再回答一次':'離開之前，再回答一次'}</h2>
   <p class="mute">${pre?'沒有標準答案，不計分。':'題目和剛才一樣，想法有變就選新的，沒變也沒關係。'}</p>
   ${TEST_ITEMS.map((it,i)=>`<div class="titem2"><p>${i+1}. ${it[0]}</p><div class="pills">${LIKERT.map((l,k)=>`<button class="pill" data-q="${i}" data-v="${k+1}" onclick="G.tAns(${i},${k+1},this)">${l}</button>`).join('')}</div></div>`).join('')}
-  <button class="btn" id="tGo" disabled onclick="G.tGo()">${pre?'進入安全屋':'看看結果'}</button></div>`);
+  <button class="btn" id="tGo" disabled onclick="G.tGo()">${pre?'進入安全屋':p2?'送出':'看看結果'}</button></div>`);
 }
 G.tAns=(i,v,el)=>{TEST_ANS[i]=v;document.querySelectorAll(`.pill[data-q="${i}"]`).forEach(b=>b.classList.remove('on'));el.classList.add('on');$('#tGo').disabled=TEST_ANS.filter(x=>x).length<TEST_ITEMS.length};
 G.tGo=()=>{const a=TEST_ANS.slice(),f=window.__testDone;f(a)};

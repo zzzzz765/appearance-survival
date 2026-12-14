@@ -12,7 +12,7 @@
  * - 管理碼只在建立班級時回傳老師一次；試算表只存「加鹽 SHA-256 雜湊」，連試算表擁有者也看不到原碼。
  * - 查詢結果、關閉班級都必須同時提供「班級代碼＋管理碼」，比對在這裡進行，前端沒有任何驗證邏輯或密碼。
  * - 同一班級連續輸錯管理碼 5 次，鎖定 15 分鐘；每小時最多建立 30 個班級。
- * - 學生端只能「加入」與「交件」，拿不到任何資料。
+ * - 學生端只能「加入」、「交件」與補送自己的「講解後測」，拿不到任何資料。
  */
 var RETAIN_DAYS = 90;        // 班級保留天數
 var MAX_RESULTS = 400;       // 每班最多收幾筆
@@ -27,7 +27,7 @@ function setup() {
   var r = ss.getSheetByName('Rooms') || ss.insertSheet('Rooms');
   if (r.getLastRow() === 0) r.appendRow(['room', 'adminHash', 'created', 'status', 'label']);
   var d = ss.getSheetByName('Results') || ss.insertSheet('Results');
-  if (d.getLastRow() === 0) d.appendRow(['room', 'ts', 'nick', 'json']);
+  if (d.getLastRow() === 0) d.appendRow(['room', 'ts', 'nick', 'json', 'tokenHash']);
   var s = ss.getSheetByName('Sessions') || ss.insertSheet('Sessions');
   if (s.getLastRow() === 0) s.appendRow(['room', 'tokenHash', 'nick', 'created', 'submitted']);
   var props = PropertiesService.getScriptProperties();
@@ -47,6 +47,7 @@ function doPost(e) {
       case 'create':  return out(createRoom(req));
       case 'join':    return out(joinRoom(req));
       case 'submit':  return out(submit(req));
+      case 'post2':   return out(post2(req));
       case 'results': return out(results(req));
       case 'close':   return out(closeRoom(req));
       default:        return out({ ok: false, err: 'bad_request' });
@@ -95,9 +96,33 @@ function submit(req) {
   if (json.length > MAX_BODY) return { ok: false, err: 'too_big' };
   var rs = sheet('Results');
   if (countRows(rs, room) >= MAX_RESULTS) return { ok: false, err: 'full' };
-  rs.appendRow([room, new Date(), safeCell(String(sf.row[2] || '匿名')), safeCell(json)]);
+  rs.appendRow([room, new Date(), safeCell(String(sf.row[2] || '匿名')), safeCell(json), hashToken(room, token)]);
   ss.getRange(sf.index + 1, 5).setValue(true);
   return { ok: true };
+}
+
+/* 講解後測：學生用自己的 token 補送一個偏見指數，寫回自己那一筆（不能改別人的） */
+function post2(req) {
+  var room = normRoom(req.room), f = findRoom(sheet('Rooms'), room);
+  if (!f || !isOpen(f.row)) return { ok: false, err: 'no_room' };
+  if (!rateOk('post2_' + room, 80, RATE_WINDOW_SEC)) return { ok: false, err: 'rate' };
+  var token = String(req.token || '');
+  if (!/^[A-Z0-9]{32}$/.test(token)) return { ok: false, err: 'session' };
+  var th = hashToken(room, token);
+  if (!findSession(sheet('Sessions'), room, th)) return { ok: false, err: 'session' };
+  var v = safeNum(req.p2, 0, 10);
+  if (v === null) return { ok: false, err: 'bad_request' };
+  var rs = sheet('Results'), vals = rs.getDataRange().getValues();
+  for (var i = 1; i < vals.length; i++) {
+    if (vals[i][0] === room && vals[i][4] && same(String(vals[i][4]), th)) {
+      var data = {}; try { data = JSON.parse(String(vals[i][3]).replace(/^'/, '')); } catch (_) {}
+      if (data.p2 != null) return { ok: false, err: 'duplicate' };
+      data.p2 = v;
+      rs.getRange(i + 1, 4).setValue(safeCell(JSON.stringify(data)));
+      return { ok: true };
+    }
+  }
+  return { ok: false, err: 'no_result' };
 }
 
 function results(req) {
