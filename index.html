@@ -1844,12 +1844,12 @@ function pairedEffect(rows,from,to){
 function teacherEffectHtml(rows){
  const n=rows.length, f=v=>v.toFixed(2), pct=(v,d)=>d?Math.round(v/d*100)+'%':'—';
  const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>=1&&v<=5;
- const counts=['pre','post','p2'].map(k=>rows.filter(r=>valid(r.data[k])).length);
- const comparisons=[['pre','p2','遊戲前 → 教師講解後（主要成效）'],['pre','post','遊戲前 → 遊戲後'],['post','p2','遊戲後 → 教師講解後']];
+ const counts=['pre','p2'].map(k=>rows.filter(r=>valid(r.data[k])).length);
+ const comparisons=[['pre','p2','遊戲前測 → 教師講解後測']];
  const cards=comparisons.map(([a,b,label],i)=>{const x=pairedEffect(rows,a,b);if(!x.n)return i===0?`<div class="effectbox"><b>${label}</b><p>尚無有效配對。請學生完成講解後測，再重新整理。</p></div>`:'';
  const sign=x.delta>0?'+':'';const direction=x.delta<-.0001?'平均下降':x.delta>.0001?'平均上升':'平均無變化';
- return `<div class="effectbox"><h4>${label}</h4><p class="mute small">有效配對 ${x.n}／${n} 人（${pct(x.n,n)}）</p><div class="effectgrid"><div><small>配對前平均</small><strong>${f(x.pre)}</strong></div><div><small>配對後平均</small><strong>${f(x.post)}</strong></div><div><small>平均變化（後－前）</small><strong>${sign}${f(x.delta)}</strong></div></div><div class="effectscale"><span style="width:${(x.pre-1)/4*100}%"></span></div><div class="effectscale after"><span style="width:${(x.post-1)/4*100}%"></span></div><p class="mute small">上：前測；下：後測。量尺 1–5，越低代表自陳外貌偏見傾向越少。</p><div class="effectstack"><i style="width:${x.down/x.n*100}%"></i><i style="width:${x.same/x.n*100}%"></i><i style="width:${x.up/x.n*100}%"></i></div><p>下降 ${x.down} 人（${pct(x.down,x.n)}）・持平 ${x.same} 人（${pct(x.same,x.n)}）・上升 ${x.up} 人（${pct(x.up,x.n)}）</p><p><b>${direction}。</b>${x.delta<-.0001?'配對學生自陳態度朝預期方向變化。':x.delta>.0001?'建議檢視題意理解、課堂討論與學生反思。':'建議透過情境討論了解平均值背後的個別差異。'}${x.n<10?' 目前配對樣本少於 10 人，僅供初步觀察。':''}</p></div>`}).join('');
- return `<section class="teacher-effect"><h3>前後測成效分析</h3><p>以同一位學生的有效前後測配對計算，不將缺測當作零分。</p><div class="effectgrid"><div><small>遊戲前測</small><strong>${counts[0]}／${n}</strong></div><div><small>遊戲後測</small><strong>${counts[1]}／${n}</strong></div><div><small>講解後測</small><strong>${counts[2]}／${n}</strong></div></div>${cards}<details><summary>計分方式與解讀限制</summary><p>10 題五點量表，第 4、7、9、10 題反向計分（6－原分），其餘直接計分，再取平均。下降代表自陳態度改善，不代表實際行為或因果效果已獲證實。課堂模式通常只有遊戲前與講解後兩次測量，因此無法分離遊戲與教師講解的個別效果。目前後端僅保存總指數，不能推算單題改善。</p></details></section>`;
+ return `<div class="effectbox"><h4>${label}</h4><p class="mute small">有效配對 ${x.n}／${n} 人（${pct(x.n,n)}）</p><div class="effectgrid"><div><small>配對前平均</small><strong>${f(x.pre)}</strong></div><div><small>配對後平均</small><strong>${f(x.post)}</strong></div><div><small>平均變化（後－前）</small><strong>${sign}${f(x.delta)}</strong></div></div><div class="effectscale"><span style="width:${(x.pre-1)/4*100}%"></span></div><div class="effectscale after"><span style="width:${(x.post-1)/4*100}%"></span></div><p class="mute small">上：遊戲前測；下：講解後測。量尺 1–5，越低代表自陳外貌偏見傾向越少。</p><div class="effectstack"><i style="width:${x.down/x.n*100}%"></i><i style="width:${x.same/x.n*100}%"></i><i style="width:${x.up/x.n*100}%"></i></div><p>下降 ${x.down} 人（${pct(x.down,x.n)}）・持平 ${x.same} 人（${pct(x.same,x.n)}）・上升 ${x.up} 人（${pct(x.up,x.n)}）</p><p><b>${direction}。</b>${x.delta<-.0001?'配對學生自陳態度朝預期方向變化。':x.delta>.0001?'建議檢視題意理解、課堂討論與學生反思。':'建議透過情境討論了解平均值背後的個別差異。'}${x.n<10?' 目前配對樣本少於 10 人，僅供初步觀察。':''}</p></div>`}).join('');
+ return `<section class="teacher-effect"><h3>前後測成效分析</h3><p>以同一位學生的有效前後測配對計算，不將缺測當作零分。</p><div class="effectgrid"><div><small>遊戲前測</small><strong>${counts[0]}／${n}</strong></div><div><small>講解後測</small><strong>${counts[1]}／${n}</strong></div></div>${cards}<details><summary>計分方式與解讀限制</summary><p>10 題五點量表，第 4、7、9、10 題反向計分（6－原分），其餘直接計分，再取平均。下降代表自陳態度改善，不代表實際行為或因果效果已獲證實。課堂模式只測遊戲前與講解後兩次，變化包含遊戲與教師講解的共同效果，無法分開。目前後端僅保存總指數，不能推算單題改善。</p></details></section>`;
 }
 
 const CLOUD_URL='https://script.google.com/macros/s/AKfycbxf55GKvvfBe0_8Ggqqrg5KSeqcFEkFMNEWoHuvTTVQ-i3sIb19xwdyPHAFmMFbu8ZL/exec';/* ← 部署 Apps Script 後，把 /exec 網址貼在這裡（見 cloud/Code.gs）。留空＝不啟用課堂功能 */
@@ -1863,7 +1863,7 @@ async function cloud(req){
   try{const r=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(req)});return await r.json()}
   catch(e){return {ok:false,err:'net'}}
 }
-const ERRTXT={no_room:'找不到這個房間代碼，或房間已關閉。',auth:'房間代碼或管理碼不正確。',locked:'輸入錯誤次數太多，請 15 分鐘後再試。',rate:'操作太頻繁，請稍後再試。',net:'連不上課堂伺服器，請檢查網路。',off:'課堂功能尚未啟用。',busy:'伺服器忙碌，請再試一次。',full:'這個房間的資料已滿。',too_big:'資料太大。',server:'伺服器發生問題，請稍後再試。',session:'房間連線已失效，請重新加入房間。',duplicate:'這份遊戲結果已經送出過了。'};
+const ERRTXT={no_room:'找不到這個房間代碼，或房間已關閉。',auth:'房間代碼或管理碼不正確。',locked:'輸入錯誤次數太多，請 15 分鐘後再試。',rate:'操作太頻繁，請稍後再試。',net:'連不上課堂伺服器，請檢查網路。',off:'課堂功能尚未啟用。',busy:'伺服器忙碌，請再試一次。',full:'這個房間的資料已滿。',too_big:'資料太大。',server:'伺服器發生問題，請稍後再試。',session:'房間連線已失效，請重新加入房間。',duplicate:'這份遊戲結果已經送出過了。',bad_request:'課堂伺服器還不支援這個功能，請老師把新版 Code.gs 重新部署成「新版本」。'};
 const errMsg=r=>ERRTXT[r&&r.err]||'發生問題，請再試一次。';
 const normC=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 
@@ -1989,16 +1989,16 @@ G.tcShow=()=>{
   <h3>最常見的判斷特徵</h3>
   ${Object.entries(mainCnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<p class="small">${v} 人・${escH(lab(k))}</p>`).join('')||'<p class="mute small">還沒有資料。</p>'}
   ${classAnalysisHtml(rows)}
-  <h3>每位同學</h3><div class="tblw"><table class="tbl"><tr><th>暱稱</th><th>版本</th><th>結果</th><th>問答</th><th>情境</th><th>偏見 前→後→講解後</th><th>人格</th></tr>
-  ${rows.map(r=>{const q=r.data.q||[0,0],s=r.data.sc;return `<tr><td>${escH(r.nick)}</td><td>${MN[r.data.mode]||'—'}</td><td>${r.data.win?'撐過':'未撐過'}</td><td>${q[0]}/${q[1]}</td><td>${s?s[0]+'/'+s[1]:'—'}</td><td>${f1(r.data.pre)}→${f1(r.data.post)}→${f1(r.data.p2)}</td><td>${escH(r.data.pt||'—')}</td></tr>`}).join('')}</table></div>
+  <h3>每位同學</h3><div class="tblw"><table class="tbl"><tr><th>暱稱</th><th>版本</th><th>結果</th><th>問答</th><th>情境</th><th>偏見 前測→講解後</th><th>人格</th></tr>
+  ${rows.map(r=>{const q=r.data.q||[0,0],s=r.data.sc;return `<tr><td>${escH(r.nick)}</td><td>${MN[r.data.mode]||'—'}</td><td>${r.data.win?'撐過':'未撐過'}</td><td>${q[0]}/${q[1]}</td><td>${s?s[0]+'/'+s[1]:'—'}</td><td>${f1(r.data.pre)}→${f1(r.data.p2)}</td><td>${escH(r.data.pt||'—')}</td></tr>`}).join('')}</table></div>
   <div class="row"><button class="btn" onclick="G.tcRefresh()">重新整理</button><button class="btn ghost" onclick="G.tcCsv()">下載 CSV</button>${d.open?'<button class="btn ghost" onclick="G.tcClose()">關閉房間（停止收件）</button>':''}<button class="btn ghost" onclick="G.teacher()">返回</button></div></div>`);
 };
 G.tcRefresh=async()=>{const r=await cloud({a:'results',room:TC.room,admin:TC.adm});if(r.ok){TC.data=r;G.tcShow()}else G.toast(errMsg(r))};
 G.tcClose=async()=>{if(!confirm('關閉後學生就不能再交件，確定嗎？'))return;const r=await cloud({a:'close',room:TC.room,admin:TC.adm});if(r.ok){G.toast('已關閉');G.tcRefresh()}else G.toast(errMsg(r))};
 G.tcCsv=()=>{
   const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const head=['暱稱','時間','版本','天數','撐過','存活人數','問答對','問答總','情境對','情境總','前測偏見','後測偏見','講解後偏見','主要特徵','次要特徵','遊戲人格'];
-  const lines=[head].concat(TC.data.rows.map(r=>{const d=r.data,qq=d.q||[],s=d.sc||[];return [r.nick,new Date(r.ts).toLocaleString('zh-TW'),d.mode,d.days,d.win?1:0,d.alive,qq[0],qq[1],s[0],s[1],d.pre,d.post,d.p2,d.main,d.second,d.pt]}));
+  const head=['暱稱','時間','版本','天數','撐過','存活人數','問答對','問答總','情境對','情境總','前測偏見','講解後偏見','主要特徵','次要特徵','遊戲人格'];
+  const lines=[head].concat(TC.data.rows.map(r=>{const d=r.data,qq=d.q||[],s=d.sc||[];return [r.nick,new Date(r.ts).toLocaleString('zh-TW'),d.mode,d.days,d.win?1:0,d.alive,qq[0],qq[1],s[0],s[1],d.pre,d.p2,d.main,d.second,d.pt]}));
   const blob=new Blob(['﻿'+lines.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='課堂結果_'+TC.room+'.csv';a.click();
 };

@@ -9,7 +9,7 @@ async function cloud(req){
   try{const r=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(req)});return await r.json()}
   catch(e){return {ok:false,err:'net'}}
 }
-const ERRTXT={no_room:'找不到這個房間代碼，或房間已關閉。',auth:'房間代碼或管理碼不正確。',locked:'輸入錯誤次數太多，請 15 分鐘後再試。',rate:'操作太頻繁，請稍後再試。',net:'連不上課堂伺服器，請檢查網路。',off:'課堂功能尚未啟用。',busy:'伺服器忙碌，請再試一次。',full:'這個房間的資料已滿。',too_big:'資料太大。',server:'伺服器發生問題，請稍後再試。',session:'房間連線已失效，請重新加入房間。',duplicate:'這份遊戲結果已經送出過了。'};
+const ERRTXT={no_room:'找不到這個房間代碼，或房間已關閉。',auth:'房間代碼或管理碼不正確。',locked:'輸入錯誤次數太多，請 15 分鐘後再試。',rate:'操作太頻繁，請稍後再試。',net:'連不上課堂伺服器，請檢查網路。',off:'課堂功能尚未啟用。',busy:'伺服器忙碌，請再試一次。',full:'這個房間的資料已滿。',too_big:'資料太大。',server:'伺服器發生問題，請稍後再試。',session:'房間連線已失效，請重新加入房間。',duplicate:'這份遊戲結果已經送出過了。',bad_request:'課堂伺服器還不支援這個功能，請老師把新版 Code.gs 重新部署成「新版本」。'};
 const errMsg=r=>ERRTXT[r&&r.err]||'發生問題，請再試一次。';
 const normC=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 
@@ -135,16 +135,16 @@ G.tcShow=()=>{
   <h3>最常見的判斷特徵</h3>
   ${Object.entries(mainCnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<p class="small">${v} 人・${escH(lab(k))}</p>`).join('')||'<p class="mute small">還沒有資料。</p>'}
   ${classAnalysisHtml(rows)}
-  <h3>每位同學</h3><div class="tblw"><table class="tbl"><tr><th>暱稱</th><th>版本</th><th>結果</th><th>問答</th><th>情境</th><th>偏見 前→後→講解後</th><th>人格</th></tr>
-  ${rows.map(r=>{const q=r.data.q||[0,0],s=r.data.sc;return `<tr><td>${escH(r.nick)}</td><td>${MN[r.data.mode]||'—'}</td><td>${r.data.win?'撐過':'未撐過'}</td><td>${q[0]}/${q[1]}</td><td>${s?s[0]+'/'+s[1]:'—'}</td><td>${f1(r.data.pre)}→${f1(r.data.post)}→${f1(r.data.p2)}</td><td>${escH(r.data.pt||'—')}</td></tr>`}).join('')}</table></div>
+  <h3>每位同學</h3><div class="tblw"><table class="tbl"><tr><th>暱稱</th><th>版本</th><th>結果</th><th>問答</th><th>情境</th><th>偏見 前測→講解後</th><th>人格</th></tr>
+  ${rows.map(r=>{const q=r.data.q||[0,0],s=r.data.sc;return `<tr><td>${escH(r.nick)}</td><td>${MN[r.data.mode]||'—'}</td><td>${r.data.win?'撐過':'未撐過'}</td><td>${q[0]}/${q[1]}</td><td>${s?s[0]+'/'+s[1]:'—'}</td><td>${f1(r.data.pre)}→${f1(r.data.p2)}</td><td>${escH(r.data.pt||'—')}</td></tr>`}).join('')}</table></div>
   <div class="row"><button class="btn" onclick="G.tcRefresh()">重新整理</button><button class="btn ghost" onclick="G.tcCsv()">下載 CSV</button>${d.open?'<button class="btn ghost" onclick="G.tcClose()">關閉房間（停止收件）</button>':''}<button class="btn ghost" onclick="G.teacher()">返回</button></div></div>`);
 };
 G.tcRefresh=async()=>{const r=await cloud({a:'results',room:TC.room,admin:TC.adm});if(r.ok){TC.data=r;G.tcShow()}else G.toast(errMsg(r))};
 G.tcClose=async()=>{if(!confirm('關閉後學生就不能再交件，確定嗎？'))return;const r=await cloud({a:'close',room:TC.room,admin:TC.adm});if(r.ok){G.toast('已關閉');G.tcRefresh()}else G.toast(errMsg(r))};
 G.tcCsv=()=>{
   const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const head=['暱稱','時間','版本','天數','撐過','存活人數','問答對','問答總','情境對','情境總','前測偏見','後測偏見','講解後偏見','主要特徵','次要特徵','遊戲人格'];
-  const lines=[head].concat(TC.data.rows.map(r=>{const d=r.data,qq=d.q||[],s=d.sc||[];return [r.nick,new Date(r.ts).toLocaleString('zh-TW'),d.mode,d.days,d.win?1:0,d.alive,qq[0],qq[1],s[0],s[1],d.pre,d.post,d.p2,d.main,d.second,d.pt]}));
+  const head=['暱稱','時間','版本','天數','撐過','存活人數','問答對','問答總','情境對','情境總','前測偏見','講解後偏見','主要特徵','次要特徵','遊戲人格'];
+  const lines=[head].concat(TC.data.rows.map(r=>{const d=r.data,qq=d.q||[],s=d.sc||[];return [r.nick,new Date(r.ts).toLocaleString('zh-TW'),d.mode,d.days,d.win?1:0,d.alive,qq[0],qq[1],s[0],s[1],d.pre,d.p2,d.main,d.second,d.pt]}));
   const blob=new Blob(['﻿'+lines.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='課堂結果_'+TC.room+'.csv';a.click();
 };
