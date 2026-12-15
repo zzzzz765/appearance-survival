@@ -130,9 +130,8 @@ G.tcShow=()=>{
   const MN={full:'完整',std:'標準',fast:'極速'};
   stage(`<div class="card lit"><div class="tag">房間 ${escH(TC.room)}${d.open?'':'（已關閉）'}</div><h2>${escH(d.label||'課堂結果')}</h2>
   <div class="grid3"><div class="kpi"><b>${n}</b><span>已交件</span></div><div class="kpi"><b>${n?Math.round(wins/n*100):0}%</b><span>撐過全程</span></div><div class="kpi"><b>${acc==null?'—':Math.round(acc)+'%'}</b><span>外貌問答平均答對率</span></div></div>
-  <h3>成效變化：偏見指數（1～5，越低表示把外貌連到危險／能力／距離的想法越少）</h3>
-  <div class="tl3"><div><b>${f1(pre)}</b><span>遊戲前</span></div>${post!=null?`<div><b>${f1(post)}</b><span>遊戲後</span></div>`:''}<div><b>${p2n?f1(p2):'—'}</b><span>講解後（${p2n}／${n} 人）</span></div></div>
-  <p class="mute small">講解後測由學生在結算頁、老師講解完後自行按「做講解後測」送出；按「重新整理」可看到最新人數。</p>
+  ${teacherEffectHtml(rows)}
+  <p class="mute small">學生完成講解後測後，請按重新整理更新結果。</p>
   <h3>最常見的判斷特徵</h3>
   ${Object.entries(mainCnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<p class="small">${v} 人・${escH(lab(k))}</p>`).join('')||'<p class="mute small">還沒有資料。</p>'}
   ${classAnalysisHtml(rows)}

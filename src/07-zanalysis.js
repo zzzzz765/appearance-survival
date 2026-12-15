@@ -43,14 +43,8 @@ function classAnalysisHtml(rows){
   const accs=rows.map(r=>r.data.q&&r.data.q[1]?r.data.q[0]/r.data.q[1]*100:null).filter(x=>x!=null);
   const scs=rows.map(r=>r.data.sc&&r.data.sc[1]?r.data.sc[0]/r.data.sc[1]*100:null).filter(x=>x!=null);
   const av=a=>a.length?a.reduce((t,v)=>t+v,0)/a.length:null;
-  const pre=av(rows.map(r=>r.data.pre).filter(x=>x!=null)),post=av(rows.map(r=>r.data.post).filter(x=>x!=null));
-  h+=`<h3>學習表現</h3><p class="small">外貌問答平均答對率 <b>${accs.length?Math.round(av(accs))+'%':'—'}</b>；貓眼情境題選到「兼顧安全與尊重」的比例 <b>${scs.length?Math.round(av(scs))+'%':'—'}</b>。`;
-  if(pre!=null&&post!=null){const d=post-pre;h+=`前後測偏見指數 ${pre.toFixed(1)} → ${post.toFixed(1)}，${Math.abs(d)<.15?'整體變化不大':d<0?'整體下降，把外貌連到危險／能力／距離的想法變少':'整體上升，建議課後再討論哪些情境讓想法更靠外貌'}。`}
-  const p2=av(rows.map(r=>r.data.p2).filter(x=>x!=null)),p2n=rows.filter(r=>r.data.p2!=null).length;
-  if(p2n&&pre!=null&&post==null){const dt=p2-pre;h+=` 講解後（${p2n} 人）偏見指數 ${p2.toFixed(1)}，與遊戲前 ${pre.toFixed(1)} 相比${Math.abs(dt)<.15?'變化不大':dt<0?'整體下降 '+Math.abs(dt).toFixed(1)+'，把外貌連到危險／能力／距離的想法變少':'仍偏高 '+dt.toFixed(1)+'，建議再追問原因'}。`;}
-  if(p2n&&pre!=null&&post!=null){const d2=p2-post,dt=p2-pre;h+=` 講解後（${p2n} 人）為 ${p2.toFixed(1)}：比遊戲後${Math.abs(d2)<.15?'幾乎沒變':d2<0?'再下降 '+Math.abs(d2).toFixed(1):'回升 '+d2.toFixed(1)}，與遊戲前相比${Math.abs(dt)<.15?'變化不大':dt<0?'整體下降 '+Math.abs(dt).toFixed(1):'仍高 '+dt.toFixed(1)}。${d2<-.15?'講解有進一步加分。':d2>.15?'講解後想法回升，可能題意被重新解讀，建議追問原因。':''}`;}
-  h+=`</p>`;
-  if(scs.length&&av(scs)<50)h+=`<p class="small">情境題答對率偏低，代表多數人在「看得到外表」時仍容易被印象帶走，建議用貓眼情境題做課堂重玩與討論。</p>`;
+  h+=`<h3>遊戲學習表現</h3><p class="small">外貌問答平均答對率 <b>${accs.length?Math.round(av(accs))+'%':'—'}</b>；貓眼情境題平均命中率 <b>${scs.length?Math.round(av(scs))+'%':'—'}</b>。兩者為遊戲表現，不等同態度改變。</p>`;
+  if(scs.length&&av(scs)<50)h+=`<p class="small">情境題答對率偏低，顯示情境選擇仍有討論空間（不能單憑答對率推定偏見），建議用貓眼情境題做課堂重玩與討論。</p>`;
   // 推薦案例
   const R=recCases(rows);
   const top=Object.entries(R.need).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>NEEDTXT[x[0]]).filter(Boolean);
@@ -62,4 +56,25 @@ function classAnalysisHtml(rows){
   <p class="small"><b>討論題：</b>${escH(c.tq)}</p>
   ${c.url?`<a class="small" href="${escH(c.url)}" target="_blank" rel="noopener noreferrer">閱讀原始故事</a>`:''}</div>`).join('');
   return h;
+}
+
+/* 同一交件紀錄配對；不以不同學生的平均值相減。 */
+function pairedEffect(rows,from,to){
+ const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>=1&&v<=5;
+ const pairs=rows.filter(r=>valid(r.data[from])&&valid(r.data[to])).map(r=>[r.data[from],r.data[to]]);
+ const n=pairs.length;if(!n)return {n};
+ const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ const ds=pairs.map(([a,b])=>Math.round((b-a)*1000)/1000),pre=mean(pairs.map(p=>p[0])),post=mean(pairs.map(p=>p[1])),delta=mean(ds);
+ const down=ds.filter(v=>v<-.0001).length,up=ds.filter(v=>v>.0001).length,same=n-down-up;
+ return {n,pre,post,delta,down,up,same};
+}
+function teacherEffectHtml(rows){
+ const n=rows.length, f=v=>v.toFixed(2), pct=(v,d)=>d?Math.round(v/d*100)+'%':'—';
+ const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>=1&&v<=5;
+ const counts=['pre','post','p2'].map(k=>rows.filter(r=>valid(r.data[k])).length);
+ const comparisons=[['pre','p2','遊戲前 → 教師講解後（主要成效）'],['pre','post','遊戲前 → 遊戲後'],['post','p2','遊戲後 → 教師講解後']];
+ const cards=comparisons.map(([a,b,label],i)=>{const x=pairedEffect(rows,a,b);if(!x.n)return i===0?`<div class="effectbox"><b>${label}</b><p>尚無有效配對。請學生完成講解後測，再重新整理。</p></div>`:'';
+ const sign=x.delta>0?'+':'';const direction=x.delta<-.0001?'平均下降':x.delta>.0001?'平均上升':'平均無變化';
+ return `<div class="effectbox"><h4>${label}</h4><p class="mute small">有效配對 ${x.n}／${n} 人（${pct(x.n,n)}）</p><div class="effectgrid"><div><small>配對前平均</small><strong>${f(x.pre)}</strong></div><div><small>配對後平均</small><strong>${f(x.post)}</strong></div><div><small>平均變化（後－前）</small><strong>${sign}${f(x.delta)}</strong></div></div><div class="effectscale"><span style="width:${(x.pre-1)/4*100}%"></span></div><div class="effectscale after"><span style="width:${(x.post-1)/4*100}%"></span></div><p class="mute small">上：前測；下：後測。量尺 1–5，越低代表自陳外貌偏見傾向越少。</p><div class="effectstack"><i style="width:${x.down/x.n*100}%"></i><i style="width:${x.same/x.n*100}%"></i><i style="width:${x.up/x.n*100}%"></i></div><p>下降 ${x.down} 人（${pct(x.down,x.n)}）・持平 ${x.same} 人（${pct(x.same,x.n)}）・上升 ${x.up} 人（${pct(x.up,x.n)}）</p><p><b>${direction}。</b>${x.delta<-.0001?'配對學生自陳態度朝預期方向變化。':x.delta>.0001?'建議檢視題意理解、課堂討論與學生反思。':'建議透過情境討論了解平均值背後的個別差異。'}${x.n<10?' 目前配對樣本少於 10 人，僅供初步觀察。':''}</p></div>`}).join('');
+ return `<section class="teacher-effect"><h3>前後測成效分析</h3><p>以同一位學生的有效前後測配對計算，不將缺測當作零分。</p><div class="effectgrid"><div><small>遊戲前測</small><strong>${counts[0]}／${n}</strong></div><div><small>遊戲後測</small><strong>${counts[1]}／${n}</strong></div><div><small>講解後測</small><strong>${counts[2]}／${n}</strong></div></div>${cards}<details><summary>計分方式與解讀限制</summary><p>10 題五點量表，第 4、7、9、10 題反向計分（6－原分），其餘直接計分，再取平均。下降代表自陳態度改善，不代表實際行為或因果效果已獲證實。課堂模式通常只有遊戲前與講解後兩次測量，因此無法分離遊戲與教師講解的個別效果。目前後端僅保存總指數，不能推算單題改善。</p></details></section>`;
 }
